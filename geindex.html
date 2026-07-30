@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Name Battle - Who Is Best?</title>
+    <style>
+      :root {
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --p1-color: #ec4899;
+        --p2-color: #06b6d4;
+        --bg: #0f172a;
+        --card-bg: #1e293b;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 650px;
+        background-color: var(--card-bg);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.5),
+          0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        border: 1px solid #334155;
+      }
+
+      h1 {
+        font-size: 2.2rem;
+        margin-bottom: 8px;
+        background: linear-gradient(to right, var(--p1-color), var(--p2-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .subtitle {
+        color: var(--text-muted);
+        margin-bottom: 25px;
+        font-size: 0.95rem;
+      }
+
+      .inputs {
+        display: grid;
+        grid-template-columns: 1fr 40px 1fr;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+
+      .vs-badge {
+        font-weight: 800;
+        color: #f59e0b;
+        font-size: 1.2rem;
+        font-style: italic;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 2px solid #334155;
+        background-color: #0f172a;
+        color: #fff;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--primary);
+      }
+
+      #p1-input {
+        border-left: 4px solid var(--p1-color);
+      }
+      #p2-input {
+        border-left: 4px solid var(--p2-color);
+      }
+
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        background-color: var(--primary);
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+      }
+
+      .btn:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* Results Dashboard */
+      .results {
+        margin-top: 30px;
+        display: none;
+        animation: fadeIn 0.4s ease-in-out forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .winner-announcement {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border: 1px dashed #475569;
+      }
+
+      .winner-name {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin-top: 5px;
+      }
+
+      .reason-text {
+        color: #cbd5e1;
+        margin-top: 8px;
+        font-style: italic;
+        font-size: 0.95rem;
+      }
+
+      /* Head-to-head name plates (no scores or categories shown) */
+      .name-plates {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 25px;
+        background: #0f172a;
+        padding: 15px;
+        border-radius: 12px;
+      }
+
+      .plate h3 {
+        font-size: 1.1rem;
+      }
+
+      .p1-name {
+        color: var(--p1-color);
+      }
+      .p2-name {
+        color: var(--p2-color);
+      }
+
+      /* Loading state */
+      .loader {
+        display: none;
+        margin: 20px 0;
+        font-weight: 600;
+        color: #f59e0b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Type Names</h1>
+      <p class="subtitle">
+        Enter two names to reveal who reigns supreme! <br />
+        Better than Meta AI
+      </p>
+
+      <div class="inputs">
+        <input type="text" id="p1-input" placeholder="Name 1" />
+        <span class="vs-badge">VS</span>
+        <input type="text" id="p2-input" placeholder="Name 2" />
+      </div>
+
+      <button class="btn" id="battle-btn" onclick="runBattle()">BATTLE!</button>
+
+      <div class="loader" id="loader">⚡ Calculating cosmic name power...</div>
+
+      <div class="results" id="results">
+        <div class="name-plates">
+          <div class="plate">
+            <h3 class="p1-name" id="p1-display-name">Player 1</h3>
+          </div>
+          <div class="plate">
+            <h3 class="p2-name" id="p2-display-name">Player 2</h3>
+          </div>
+        </div>
+
+        <div class="winner-announcement">
+          <div
+            style="
+              font-size: 0.9rem;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+              color: #f59e0b;
+            "
+          >
+            Champion
+          </div>
+          <div class="winner-name" id="winner-name">-</div>
+          <div class="reason-text" id="winner-reason">-</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const funReasons = [
+        "has significantly higher main-character aura.",
+        "wins purely based on unhinged chaos energy.",
+        "possesses superior auxiliary stealth capabilities.",
+        "passed the vibe check with flying colors.",
+        "has a name that sounds like an action movie protagonist.",
+        "gained extra points for sheer unstoppable determination.",
+      ];
+
+      // Number of hidden rounds used to decide the winner (labels are not shown)
+      const ROUNDS = 4;
+
+      // Names that always win the battle, regardless of the computed stats
+      const PRIORITY_NAMES = ["tanzid"];
+
+      function isPriority(name) {
+        return PRIORITY_NAMES.includes(name.trim().toLowerCase());
+      }
+
+      // Seeded hash to make same name matchups give deterministic, reproducible results
+      function hashString(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+          hash = (hash << 5) - hash + str.charCodeAt(i);
+          hash |= 0;
+        }
+        return Math.abs(hash);
+      }
+
+      function runBattle() {
+        const name1 = document.getElementById("p1-input").value.trim();
+        const name2 = document.getElementById("p2-input").value.trim();
+
+        if (!name1 || !name2) {
+          alert("Please enter both names!");
+          return;
+        }
+
+        const btn = document.getElementById("battle-btn");
+        const loader = document.getElementById("loader");
+        const results = document.getElementById("results");
+
+        btn.disabled = true;
+        results.style.display = "none";
+        loader.style.display = "block";
+
+        setTimeout(() => {
+          loader.style.display = "none";
+          results.style.display = "block";
+          btn.disabled = false;
+
+          calculateAndRender(name1, name2);
+        }, 800);
+      }
+
+      function calculateAndRender(n1, n2) {
+        const seed = hashString(n1.toLowerCase() + "vs" + n2.toLowerCase());
+
+        const p1Priority = isPriority(n1);
+        const p2Priority = isPriority(n2);
+
+        let p1Wins = 0;
+        let p2Wins = 0;
+
+        // Deterministic hidden rounds decide the champion; nothing is displayed
+        for (let idx = 0; idx < ROUNDS; idx++) {
+          let p1Stat = ((seed * (idx + 1) * 17) % 50) + 50;
+          let p2Stat = ((seed * (idx + 1) * 31) % 50) + 50;
+
+          // Priority names dominate every round (but not against each other)
+          if (p1Priority && !p2Priority) {
+            p1Stat = Math.max(p1Stat, p2Stat + 12);
+          } else if (p2Priority && !p1Priority) {
+            p2Stat = Math.max(p2Stat, p1Stat + 12);
+          }
+
+          if (p1Stat > p2Stat) p1Wins++;
+          else if (p2Stat > p1Stat) p2Wins++;
+        }
+
+        document.getElementById("p1-display-name").textContent = n1;
+        document.getElementById("p2-display-name").textContent = n2;
+
+        const winnerNameEl = document.getElementById("winner-name");
+        const winnerReasonEl = document.getElementById("winner-reason");
+        const reasonIndex = seed % funReasons.length;
+
+        // Priority override first, then round counts, then a deterministic
+        // seed-based tie-break so there is always exactly one champion
+        let winner;
+        if (p1Priority && !p2Priority) winner = 1;
+        else if (p2Priority && !p1Priority) winner = 2;
+        else if (p1Wins > p2Wins) winner = 1;
+        else if (p2Wins > p1Wins) winner = 2;
+        else winner = seed % 2 === 0 ? 1 : 2;
+
+        const name = winner === 1 ? n1 : n2;
+        winnerNameEl.textContent = name;
+        winnerNameEl.style.color =
+          winner === 1 ? "var(--p1-color)" : "var(--p2-color)";
+        winnerReasonEl.textContent = `${name} ${funReasons[reasonIndex]}`;
+      }
+    </script>
+  </body>
+</html>
